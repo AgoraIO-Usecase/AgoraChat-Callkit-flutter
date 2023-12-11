@@ -6,25 +6,25 @@
 
 For a call, the call invitation is implemented via Agora Chat, while the call is made through Agora RTC. As the accounts of Agora RTC and Agora Chat are not globally recognizable at present, the accounts need to be mapped via the `ChatCallKitManager.setUserMapperHandler` callback in `agora_chat_callkit`. When a user joins the call, the Agora RTC user ID (UID) will be returned via the callback. After you get the corresponding Agora Chat user ID, you need to return it to `agora_chat_callkit`. If there is no mapping between the two user IDs, the call will not proceed properly. See `ChatCallKitUserMapper`.
 
-This section describes how to implement a one-to-one call or group call. 
+This section describes how to implement a one-to-one call or group call.
 
 <div class="alert note">The `ChatCallKitManager.initRTC` method is called before a call is made or answered.</div>
 
 The basic process for implementing a one-to-one audio or video call is as follows:
 
-1. The caller calls the `ChatCallKitManager.startSingleCall` method to invite the callee to join the call. 
-2. The callee receives the call invitation through the `ChatCallKitEventHandler.onReceiveCall` callback and handles the call:
-   - To answer the call, the callee calls the `ChatCallKitManager.answer` method. The other party receives the `ChatCallKitEventHandler.onUserJoined` event and the call starts.
-   - To hang up the call, the callee calls the `ChatCallKitManager.releaseRTC` method. The other party receives the `ChatCallKitEventHandler.onCallEnd` event.
+1. The caller calls the `ChatCallKitManager.startSingleCall` method to invite the callee to join the call.
+2. The callee receives the call invitation through the `ChatCallKitObserver.onReceiveCall` callback and handles the call:
+   - To answer the call, the callee calls the `ChatCallKitManager.answer` method. The other party receives the `ChatCallKitObserver.onUserJoined` event and the call starts.
+   - To hang up the call, the callee calls the `ChatCallKitManager.releaseRTC` method. The other party receives the `ChatCallKitObserver.onCallEnd` event.
 
-The basic process for implementing a group audio or video call is as follows:   
+The basic process for implementing a group audio or video call is as follows:
 
 1. The caller calls the `ChatCallKitManager.startInviteUsers` method to invite multiple users to join the call. 
-2. The callee receives the call invitation through the `ChatCallKitEventHandler.onReceiveCall` event and handles the call:
-  - To answer the call, the callee calls the `ChatCallKitManager.answer` method. The other parties receive the `ChatCallKitEventHandler.onUserJoined` event and the call starts.
-  - To hang up the call, the callee calls the `ChatCallKitManager.releaseRTC` method. Group calls do not end automatically, and therefore the users need to call this method to hang up the call. 
+2. The callee receives the call invitation through the `ChatCallKitObserver.onReceiveCall` event and handles the call:
+  - To answer the call, the callee calls the `ChatCallKitManager.answer` method. The other parties receive the `ChatCallKitObserver.onUserJoined` event and the call starts.
+  - To hang up the call, the callee calls the `ChatCallKitManager.releaseRTC` method. Group calls do not end automatically, and therefore the users need to call this method to hang up the call.
 
-<div class="alert note">When users join or leave the call, the UI should be modified accordingly.</div> 
+<div class="alert note">When users join or leave the call, the UI should be modified accordingly.</div>
 
 ## Prerequisites
 
@@ -165,55 +165,75 @@ ChatCallKitManager.setUserMapperHandler((channel, agoraUid) {
 
 ### Listen for callback events
 
-Add a `ChatCallKitEventHandler` listener by using the `ChatCallKitManager.addEventListener` method. Call `ChatCallKitManager.removeEventListener` to remove the listener when not in use.
+Add a `ChatCallKitObserver` observer by using the `ChatCallKitManager.addObserver(this)` method. Call `ChatCallKitManager.removeObserver(this);` to remove the observer when not in use.
+
+```dart
+class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
+  @override
+  void initState() {
+    super.initState();
+    ChatCallKitManager.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    ChatCallKitManager.removeObserver(this);
+    super.dispose();
+  }
+}
+```
+
+`ChatCallKitObserver` is described as follows:
 
 ```
-ChatCallKitManager.addEventListener(
-  // Handler key. This key is used to ensure that the handler is unique.
-  // This key is required when deleting the handler.
-  UNIQUE_HANDLER_ID,
-  // CallKit EventHandler.
-  ChatCallKitEventHandler(),
-);
-```
+abstract mixin class ChatCallKitObserver {
+  /// Callback when the call fails, See [ChatCallKitError].
 
-`ChatCallKitEventHandler` is described as follows:
+  void onError(ChatCallKitError error) {}
 
-```
-  /// ChatCallKit event handler.
-  ///
-  /// Param [onError] Occurs when the call fails. See [ChatCallKitError].
-  ///
-  /// Param [onCallEnd] Occurs when the call ends. See [ChatCallKitCallEndReason].
-  ///
-  /// Param [onReceiveCall] Occurs when a call invitation is received.
-  ///
-  /// Param [onJoinedChannel] Occurs when the current user joins the call.
-  /// 
-  /// Param [onUserLeaved] Occurs when an active user leaves.
-  ///
-  /// Param [onUserJoined] Occurs when a user joins a call.
-  ///
-  /// Param [onUserMuteAudio] Occurs when the peer's mute status changes during an audio call.
-  ///
-  /// Param [onUserMuteVideo] Occurs when the peer's camera status changes during a video call.
-  ///
-  /// Param [onUserRemoved] Occurs when the callee rejects the call or the call times out.
-  ///
-  /// Param [onAnswer] Occurs when the call is answered.
-  ///
-  ChatCallKitEventHandler({
-    this.onError,
-    this.onCallEnd,
-    this.onReceiveCall,
-    this.onJoinedChannel,
-    this.onUserLeaved,
-    this.onUserJoined,
-    this.onUserMuteAudio,
-    this.onUserMuteVideo,
-    this.onUserRemoved,
-    this.onAnswer,
-  });
+  /// Callback when the call ends, See [ChatCallKitCallEndReason].
+
+  void onCallEnd(String? callId, ChatCallKitCallEndReason reason) {}
+
+  /// Callback when you receive a call invitation.
+
+  void onReceiveCall(
+    String userId,
+    String callId,
+    ChatCallKitCallType callType,
+    Map<String, String>? ext,
+  ) {}
+
+  /// Callback when the current user joins the call.
+
+  void onJoinedChannel(String channel) {}
+
+  /// Callback when an active user leaves.
+
+  void onUserLeaved(int agoraUid, String? userId) {}
+
+  /// Callback when a user joins a call.
+
+  void onUserJoined(int agoraUid, String? userId) {}
+
+  /// Callback when the peer's mute status changes.
+
+  void onUserMuteAudio(int agoraUid, bool muted) {}
+
+  /// Callback when the peer's camera status changes.
+
+  void onUserMuteVideo(int agoraUid, bool muted) {}
+
+  /// Callback when the user rejects the call or the call times out.
+
+  void onUserRemoved(
+      String callId, String userId, ChatCallKitCallEndReason reason) {}
+
+  /// Callback when the call is answered.
+
+  void onAnswer(String callId) {}
+}
+
 ```
 
 | Event             | Description                    |
@@ -229,7 +249,7 @@ ChatCallKitManager.addEventListener(
 | final void Function(int agoraUid, bool muted)? onUserMuteVideo | Occurs when the camera status of the peer user changes. This event is applicable to both one-to-one calls and groups calls. The peer user in one-to-one calls or other users in group calls receive this event. In this event, `agoraUid` indicates the Agora RTC user ID of the peer user and `muted` indicates whether the peer camera is disabled or not. |
 | final void Function(String callId, String userId, ChatCallKitCallEndReason reason)? onUserRemoved | Occurs when the callee rejects the call or the call times out. This event is applicable only to groups calls. The caller receives this event. In this event, `callId` indicates the current call ID, `userId` indicates the Agora Chat user ID of the callee, and `reason` indicates the hangup reason. See `ChatCallKitCallEndReason`. |
 
-### Start a call 
+### Start a call
 
 Before making or answering a call, you need to first call the `ChatCallKitManager.initRTC` method to initialize Agora RTC. 
 
@@ -237,7 +257,7 @@ Before making or answering a call, you need to first call the `ChatCallKitManage
 
 Call the `ChatCallKitManager.startSingleCall` method to make a one-to-one call. This method returns the `callId` parameter which can be used by the caller to hang up the call. The callee receives the `onReceiveCall` event.
 
-```
+```dart
 await ChatCallKitManager.initRTC();
 try {
   // userId: The Agora Chat user ID of the callee.
@@ -268,22 +288,34 @@ try {
 
 ### Receive a call
 
-To listen for the received call invitation, the users need to first add a `ChatCallKitEventHandler` listener by using the `ChatCallKitManager.addEventListener` method. Call `ChatCallKitManager.removeEventListener` to remove the listener when not in use.
+To listen for the received call invitation, the users need to first add a `ChatCallKitObserver` observer by using the `ChatCallKitManager.addObserver(this);` method. Call `ChatCallKitManager.removeObserver(this);` to remove the observer when not in use.
 
 In either a one-to-one call or group call, once a call invitation is sent, the callee receives the invitation in the `onReceiveCall` callback. The audio or video page can be displayed, depending on the call type.
 
-```
-ChatCallKitManager.addEventListener(
-  // Handler key. This key is used to ensure that the handler is unique.
-  // This key is required when deleting the handler.
-  UNIQUE_HANDLER_ID,
-  ChatCallKitEventHandler(
-    // Occurs when you receive a call invitation.
-    onReceiveCall(String userId, String callId, ChatCallKitCallType callType, Map<String, String>? ext) {
-      // Receive a call.
-    }
-  ),
-);
+```dart
+class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
+  @override
+  void initState() {
+    super.initState();
+    ChatCallKitManager.addObserver(this);
+  }
+
+  @override
+  void onReceiveCall(
+    String userId,
+    String callId,
+    ChatCallKitCallType callType,
+    Map<String, String>? ext,
+  ) async {
+    // show receive call page.
+  }
+
+  @override
+  void dispose() {
+    ChatCallKitManager.removeObserver(this);
+    super.dispose();
+  }
+}
 ```
 
 The callee needs to choose whether to answer or reject the call:
@@ -337,7 +369,7 @@ await ChatCallKitManager.speakerOff();
 
 ### Mute or unmute the microphone
 
-You can call the `ChatCallKitManager.mute` or `ChatCallKitManager.unMute` method to mute or unmute the microphone during a call. When the microphone status changes, the peer user in the one-to-one call or other users in the group call receive the `ChatCallKitEventHandler.onUserMuteAudio` event.
+You can call the `ChatCallKitManager.mute` or `ChatCallKitManager.unMute` method to mute or unmute the microphone during a call. When the microphone status changes, the peer user in the one-to-one call or other users in the group call receive the `ChatCallKitObserver.onUserMuteAudio` event.
 
 ```
 await ChatCallKitManager.mute();
@@ -346,7 +378,7 @@ await ChatCallKitManager.unMute();
 
 ### Turn on or off the camera
 
-You can call the `ChatCallKitManager.cameraOn` or `ChatCallKitManager.cameraOff` method to turn on or turn off the camera. The peer user in the one-to-one call or other users in the group call receive the `ChatCallKitEventHandler.onUserMuteVideo` event.
+You can call the `ChatCallKitManager.cameraOn` or `ChatCallKitManager.cameraOff` method to turn on or turn off the camera. The peer user in the one-to-one call or other users in the group call receive the `ChatCallKitObserver.onUserMuteVideo` event.
 
 ```
 await ChatCallKitManager.cameraOn();
@@ -380,11 +412,10 @@ Widget? remoteVideoWidget = ChatCallKitManager.getRemoteVideoView(agoraUid);
 
 ### Delete the listener handler
 
-You can call the `ChatCallKitManager.removeEventListener` method to remove callbacks when the callkit is no longer needed.
+You can call the `ChatCallKitManager.removeObserver(this);` method to remove callbacks when the callkit is no longer needed.
 
-```
-// UNIQUE_HANDLER_ID: The key that was set when you added ChatCallKitEventHandler.
-ChatCallKitManager.removeEventListener(UNIQUE_HANDLER_ID);
+```dart
+ChatCallKitManager.removeObserver(this);
 ```
 
 ## Push notifications
@@ -420,7 +451,7 @@ In `agora_chat_callkit`, `ChatCallKitManager` provides the following APIs:
 | getLocalVideoView  | Gets the local video view.            |
 | getRemoteVideoView    | Gets the remote video view.          |
 
-`ChatCallKitEventHandler` contains call-related events. For details, see [Listen for callback events](#Listen for callback events).
+`ChatCallKitObserver` contains call-related events. For details, see [Listen for callback events](#Listen for callback events).
 
 ### Sample project
 

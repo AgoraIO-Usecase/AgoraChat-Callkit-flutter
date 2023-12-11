@@ -61,16 +61,14 @@ class ChatCallKitManager {
   }
 
   /// Turn on the camera, when you call it, the other party will receive
-  /// a [ChatCallKitEventHandler.onUserMuteVideo] callback.
+  /// a [ChatCallKitObserver.onUserMuteVideo] callback.
   static Future<void> cameraOn() async {
-    await _impl.enableLocalView();
     await _impl.startPreview();
   }
 
   /// Turn off the camera, when you call it, the other party will receive
-  /// a [ChatCallKitEventHandler.onUserMuteVideo] callback.
+  /// a [ChatCallKitObserver.onUserMuteVideo] callback.
   static Future<void> cameraOff() async {
-    await _impl.disableLocalView();
     await _impl.stopPreview();
   }
 
@@ -92,13 +90,13 @@ class ChatCallKitManager {
   }
 
   /// Mute, mute the other party can not hear you, when you mute,
-  /// the other party will receive [ChatCallKitEventHandler.onUserMuteAudio] callback.
+  /// the other party will receive [ChatCallKitObserver.onUserMuteAudio] callback.
   static Future<void> mute() {
     return _impl.mute();
   }
 
   /// Unmute. When unmute, the other party can hear your voice. When you call unmute,
-  /// the other party will receive a [ChatCallKitEventHandler.onUserMuteAudio] callback.
+  /// the other party will receive a [ChatCallKitObserver.onUserMuteAudio] callback.
   static Future<void> unMute() {
     return _impl.unMute();
   }
@@ -131,19 +129,18 @@ class ChatCallKitManager {
   ///
   /// Param [identifier] The custom handler identifier, is used to find the corresponding handler.
   ///
-  /// Param [handler] The handle for callkit event. See [ChatCallKitEventHandler].
-  static void addEventListener(
-    String identifier,
-    ChatCallKitEventHandler handler,
+  /// Param [handler] The handle for callkit event. See [ChatCallKitObserver].
+  static void addObserver(
+    ChatCallKitObserver handler,
   ) {
-    _impl.addEventListener(identifier, handler);
+    _impl.addEventListener(handler);
   }
 
   /// Remove the callkit event handler.
   ///
   /// Param [identifier] The custom handler identifier.
-  static void removeEventListener(String identifier) {
-    _impl.removeEventListener(identifier);
+  static void removeObserver(ChatCallKitObserver handler) {
+    _impl.removeEventListener(handler);
   }
 
   /// Remove all callkit event handler.

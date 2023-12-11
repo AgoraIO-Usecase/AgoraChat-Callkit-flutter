@@ -74,7 +74,9 @@ class AgoraRTCManager {
           (connection, sourceType, uid, width, height, rotation) {},
       onVideoSubscribeStateChanged:
           (channel, uid, oldState, newState, elapseSinceLastState) {},
-      onError: handler.onError,
+      onError: (err, msg) {
+        handler.onError?.call(ErrorCodeType.errFailed, msg);
+      },
       onJoinChannelSuccess: (connection, elapsed) {
         handler.onJoinChannelSuccess?.call();
       },
@@ -159,7 +161,7 @@ class AgoraRTCManager {
         await _engine.release();
         // ignore: empty_catches
       } catch (e) {
-        debugPrint("release failed");
+        log("release failed");
       }
     }
   }

@@ -11,7 +11,7 @@ class ChatCallKitManagerImpl {
     return _instance!;
   }
 
-  Map<String, ChatCallKitEventHandler> handlerMap = {};
+  List<ChatCallKitObserver> handlers = [];
   RtcTokenHandler? rtcTokenHandler;
   UserMapperHandler? userMapperHandler;
 
@@ -128,16 +128,17 @@ class ChatCallKitManagerImpl {
     return _chat.answerCall(callId);
   }
 
-  void addEventListener(String key, ChatCallKitEventHandler handler) {
-    handlerMap[key] = handler;
+  void addEventListener(ChatCallKitObserver handler) {
+    if (handlers.contains(handler)) return;
+    handlers.add(handler);
   }
 
-  void removeEventListener(String key) {
-    handlerMap.remove(key);
+  void removeEventListener(ChatCallKitObserver handler) {
+    handlers.remove(handler);
   }
 
   void clearAllEventListeners() {
-    handlerMap.clear();
+    handlers.clear();
   }
 
   Future<void> fetchToken() async {
@@ -217,14 +218,15 @@ extension ChatEvent on ChatCallKitManagerImpl {
               await _rtc.enableVideo();
               await _rtc.startPreview();
             }
-            handlerMap.forEach((key, value) {
-              value.onReceiveCall?.call(
+
+            for (var value in handlers) {
+              value.onReceiveCall.call(
                 _chat.model.curCall!.remoteUserAccount!,
                 _chat.model.curCall!.callId,
                 _chat.model.curCall!.callType,
                 _chat.model.curCall!.ext,
               );
-            });
+            }
           }
         }
         break;
@@ -248,28 +250,28 @@ extension ChatEvent on ChatCallKitManagerImpl {
   }
 
   void onCallEndReason(String callId, ChatCallKitCallEndReason reason) {
-    handlerMap.forEach((key, value) {
-      value.onCallEnd?.call(callId, reason);
-    });
+    for (var value in handlers) {
+      value.onCallEnd.call(callId, reason);
+    }
   }
 
   void onAnswer(String callId) {
-    handlerMap.forEach((key, value) {
-      value.onAnswer?.call(callId);
-    });
+    for (var value in handlers) {
+      value.onAnswer.call(callId);
+    }
   }
 
   void onError(ChatCallKitError error) {
-    handlerMap.forEach((key, value) {
-      value.onError?.call(error);
-    });
+    for (var value in handlers) {
+      value.onError.call(error);
+    }
   }
 
   void onUserRemoved(
       String callId, String userId, ChatCallKitCallEndReason reason) {
-    handlerMap.forEach((key, value) {
-      value.onUserRemoved?.call(callId, userId, reason);
-    });
+    for (var value in handlers) {
+      value.onUserRemoved.call(callId, userId, reason);
+    }
   }
 }
 
@@ -280,9 +282,9 @@ extension RTCEvent on ChatCallKitManagerImpl {
     _chat.onCurrentUserJoined();
     if (_chat.model.curCall != null) {
       String channel = _chat.model.curCall!.channel;
-      handlerMap.forEach((key, value) {
-        value.onJoinedChannel?.call(channel);
-      });
+      for (var value in handlers) {
+        value.onJoinedChannel.call(channel);
+      }
     }
   }
 
@@ -303,24 +305,24 @@ extension RTCEvent on ChatCallKitManagerImpl {
             ?.cancel();
       }
 
-      handlerMap.forEach((key, value) {
-        value.onUserJoined?.call(remoteUid, mapper?.infoMapper[remoteUid]);
-      });
+      for (var value in handlers) {
+        value.onUserJoined.call(remoteUid, mapper?.infoMapper[remoteUid]);
+      }
     }
   }
 
   void onUserLeaved(int remoteUid) {
     if (_chat.model.curCall != null) {
       String? userId = _chat.model.curCall?.allUserAccounts.remove(remoteUid);
-      handlerMap.forEach((key, value) {
-        value.onUserLeaved?.call(remoteUid, userId);
-      });
+      for (var value in handlers) {
+        value.onUserLeaved.call(remoteUid, userId);
+      }
       if (_chat.model.curCall!.callType != ChatCallKitCallType.multi) {
         if (_chat.model.curCall != null) {
-          handlerMap.forEach((key, value) {
-            value.onCallEnd?.call(
+          for (var value in handlers) {
+            value.onCallEnd.call(
                 _chat.model.curCall!.callId, ChatCallKitCallEndReason.hangup);
-          });
+          }
         }
 
         _chat.clearInfo();
@@ -330,17 +332,17 @@ extension RTCEvent on ChatCallKitManagerImpl {
 
   void onUserMuteVideo(int remoteUid, bool muted) {
     if (_chat.model.curCall != null) {
-      handlerMap.forEach((key, value) {
-        value.onUserMuteVideo?.call(remoteUid, muted);
-      });
+      for (var value in handlers) {
+        value.onUserMuteVideo.call(remoteUid, muted);
+      }
     }
   }
 
   void onUserMuteAudio(int remoteUid, bool muted) {
     if (_chat.model.curCall != null) {
-      handlerMap.forEach((key, value) {
-        value.onUserMuteAudio?.call(remoteUid, muted);
-      });
+      for (var value in handlers) {
+        value.onUserMuteAudio.call(remoteUid, muted);
+      }
     }
   }
 
@@ -367,22 +369,29 @@ extension RTCEvent on ChatCallKitManagerImpl {
     if (err == ErrorCodeType.errTokenExpired ||
         err == ErrorCodeType.errInvalidToken ||
         err == ErrorCodeType.errFailed) {
-      handlerMap.forEach((key, value) {
-        value.onError?.call(ChatCallKitError.rtc(err.index, "RTC Error"));
-      });
+      for (var value in handlers) {
+        if (err == ErrorCodeType.errTokenExpired) {
+          value.onError.call(ChatCallKitError.rtc(err.index, "Token expired"));
+        } else if (err == ErrorCodeType.errInvalidToken) {
+          value.onError.call(ChatCallKitError.rtc(err.index, "Invalid token"));
+        } else {
+          value.onError.call(ChatCallKitError.rtc(err.index,
+              "General error with no classified reason. Try calling the method again"));
+        }
+      }
     } else {
       if (err == ErrorCodeType.errFailed) {
-        handlerMap.forEach((key, value) {
-          value.onError?.call(ChatCallKitError.rtc(
+        for (var value in handlers) {
+          value.onError.call(ChatCallKitError.rtc(
               ChatCallKitErrorProcessCode.general,
               "General error with no classified reason. Try calling the method again"));
-        });
+        }
       }
 
-      handlerMap.forEach((key, value) {
+      for (var value in handlers) {
         value.onCallEnd
-            ?.call(_chat.model.curCall?.callId, ChatCallKitCallEndReason.err);
-      });
+            .call(_chat.model.curCall?.callId, ChatCallKitCallEndReason.err);
+      }
     }
     _chat.clearInfo();
   }

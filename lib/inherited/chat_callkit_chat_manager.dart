@@ -309,7 +309,7 @@ class AgoraChatManager {
 
     if (msgType == kMsgTypeValue) {
       String action = ext[kAction];
-      debugPrint("action:-----------$action, ${ext.toString()}");
+      log("action:-----------$action, ${ext.toString()}");
       if (action == kInviteAction) {
         parseInviteMsgExt();
       } else if (action == kAlertAction) {
@@ -466,11 +466,16 @@ class AgoraChatManager {
           onMessagesReceived: onMessageReceived,
         ));
 
-    ChatClient.getInstance.chatManager.addMessageEvent(key, ChatMessageEvent(
-      onError: (msgId, msg, error) {
-        handler.onError(ChatCallKitError.im(error.code, error.description));
-      },
-    ));
+    ChatClient.getInstance.chatManager.addMessageEvent(
+        key,
+        ChatMessageEvent(
+          onError: (msgId, msg, error) {
+            handler.onError(ChatCallKitError.im(error.code, error.description));
+          },
+          onSuccess: (msgId, msg) {
+            chatLog("onSuccess", msg);
+          },
+        ));
   }
 
   void unregisterChatEvent() {
