@@ -12,6 +12,7 @@ import 'contact_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  assert(Config.appkey.isNotEmpty, 'must set appkey.');
   final options = ChatOptions(
     appKey: Config.appkey,
     autoLogin: false,
