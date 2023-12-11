@@ -34,16 +34,16 @@ In order to follow the procedure in this page, you must have the following:
 - An Agora [project](https://docs.agora.io/en/video-calling/reference/manage-agora-account/#create-an-agora-project) with an [App Key](https://docs.agora.io/en/agora-chat/get-started/enable#get-the-information-of-the-chat-project) that has [enabled the Chat service](https://docs.agora.io/en/agora-chat/get-started/enable)
 
 If your target platform is iOS, your development environment must meet the following requirements:
-- Flutter 2.10 or later
-- Dart 2.16 or later
+- Flutter 3.3.0 or later
+- Dart >=3.0.0 <4.0.0
 - macOS
 - Xcode 12.4 or later with Xcode Command Line Tools
 - CocoaPods
 - An iOS simulator or a real iOS device running iOS 10.0 or later
 
 If your target platform is Android, your development environment must meet the following requirements:
-- Flutter 2.10 or later
-- Dart 2.16 or later
+- Flutter 3.3.0 or later
+- Dart >=3.0.0 <4.0.0
 - macOS or Windows
 - Android Studio 4.0 or later with JDK 1.8 or later
 - An Android simulator or a real Android device running Android SDK API level 21 or later
@@ -56,9 +56,9 @@ If your target platform is Android, your development environment must meet the f
 
 Add the following dependencies in `pubspec.yaml`:
 
-```
-  agora_chat_sdk: 1.1.1
-  agora_rtc_engine: 6.1.0
+```sh
+  agora_chat_sdk: 1.2.0
+  agora_rtc_engine: 6.2.6
 ```
 
 ### Add project permissions
