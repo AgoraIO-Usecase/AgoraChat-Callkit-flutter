@@ -49,7 +49,7 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
   ScrollController scrollController = ScrollController();
   String _chatId = "";
   String _userId = '';
@@ -69,13 +69,7 @@ class _MyHomePageState extends State<MyHomePage> {
       return requestAppServerUserMapper(channel, agoraUid);
     });
 
-    // add event listener.
-    ChatCallKitManager.addEventListener(
-      "UNIQUE_HANDLER_ID",
-      ChatCallKitEventHandler(
-        onReceiveCall: onReceiveCall,
-      ),
-    );
+    ChatCallKitManager.addObserver(this);
   }
 
   @override
@@ -265,6 +259,7 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
+  @override
   void onReceiveCall(
     String userId,
     String callId,
@@ -306,7 +301,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   void dispose() {
-    ChatCallKitManager.removeEventListener("UNIQUE_HANDLER_ID");
+    ChatCallKitManager.removeObserver(this);
     super.dispose();
   }
 

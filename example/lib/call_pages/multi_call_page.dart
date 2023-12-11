@@ -60,7 +60,8 @@ class MultiCallPage extends StatefulWidget {
   State<MultiCallPage> createState() => _MultiCallPageState();
 }
 
-class _MultiCallPageState extends State<MultiCallPage> {
+class _MultiCallPageState extends State<MultiCallPage>
+    with ChatCallKitObserver {
   final PageController _controller = PageController();
   bool mute = false;
   bool cameraOn = true;
@@ -71,7 +72,7 @@ class _MultiCallPageState extends State<MultiCallPage> {
   @override
   void initState() {
     super.initState();
-    addCallKitListener();
+    ChatCallKitManager.addObserver(this);
     currentList = widget.userList;
     ChatCallKitManager.initRTC().then((value) {
       afterInit();
@@ -101,65 +102,65 @@ class _MultiCallPageState extends State<MultiCallPage> {
     setState(() {});
   }
 
-  void addCallKitListener() {
-    ChatCallKitManager.addEventListener(
-      "multi",
-      ChatCallKitEventHandler(
-        onUserMuteAudio: (agoraUid, muted) {
-          int index =
-              list.indexWhere((element) => element.agoraUid == agoraUid);
-          if (index != -1) {
-            MultiCallItemView view = list[index];
-            view = view.copyWith(muteAudio: muted);
-            list[index] = view;
-            setState(() {});
-          }
-        },
-        onUserMuteVideo: (agoraUid, muted) {
-          int index =
-              list.indexWhere((element) => element.agoraUid == agoraUid);
-          if (index != -1) {
-            MultiCallItemView view = list[index];
-            view = view.copyWith(muteVideo: muted);
-            list[index] = view;
-            setState(() {});
-          }
-        },
-        onUserJoined: (agoraUid, userId) {
-          setState(() {
-            list.removeWhere((element) =>
-                element.userId == userId || element.agoraUid == agoraUid);
-            list.add(MultiCallItemView(
-              agoraUid: agoraUid,
-              userId: userId,
-              isWaiting: false,
-              videoView: ChatCallKitManager.getRemoteVideoView(agoraUid),
-            ));
-          });
-        },
-        onUserLeaved: (agoraUid, userId) {
-          setState(() {
-            list.removeWhere((element) =>
-                element.userId == userId || element.agoraUid == agoraUid);
-          });
-        },
-        onCallEnd: (callId, reason) => Navigator.of(context).pop(),
-        onUserRemoved: (callId, userId, reason) {
-          setState(() {
-            list.removeWhere((element) => element.userId == userId);
-          });
-        },
-      ),
-    );
+  @override
+  void onUserMuteAudio(agoraUid, muted) {
+    int index = list.indexWhere((element) => element.agoraUid == agoraUid);
+    if (index != -1) {
+      MultiCallItemView view = list[index];
+      view = view.copyWith(muteAudio: muted);
+      list[index] = view;
+      setState(() {});
+    }
   }
 
-  void removeCallKitListener() {
-    ChatCallKitManager.removeEventListener("multi");
+  @override
+  void onUserMuteVideo(agoraUid, muted) {
+    int index = list.indexWhere((element) => element.agoraUid == agoraUid);
+    if (index != -1) {
+      MultiCallItemView view = list[index];
+      view = view.copyWith(muteVideo: muted);
+      list[index] = view;
+      setState(() {});
+    }
+  }
+
+  @override
+  void onUserJoined(agoraUid, userId) {
+    setState(() {
+      list.removeWhere((element) =>
+          element.userId == userId || element.agoraUid == agoraUid);
+      list.add(MultiCallItemView(
+        agoraUid: agoraUid,
+        userId: userId,
+        isWaiting: false,
+        videoView: ChatCallKitManager.getRemoteVideoView(agoraUid),
+      ));
+    });
+  }
+
+  @override
+  void onUserLeaved(agoraUid, userId) {
+    setState(() {
+      list.removeWhere((element) =>
+          element.userId == userId || element.agoraUid == agoraUid);
+    });
+  }
+
+  @override
+  void onCallEnd(callId, reason) {
+    Navigator.of(context).pop();
+  }
+
+  @override
+  void onUserRemoved(callId, userId, reason) {
+    setState(() {
+      list.removeWhere((element) => element.userId == userId);
+    });
   }
 
   @override
   void dispose() {
-    removeCallKitListener();
+    ChatCallKitManager.removeObserver(this);
     ChatCallKitManager.releaseRTC();
     super.dispose();
   }

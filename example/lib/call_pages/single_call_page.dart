@@ -6,8 +6,6 @@ import 'package:example/tools/format_time_tool.dart';
 
 import 'package:flutter/material.dart';
 
-import 'call_end_info.dart';
-
 enum SingleCallType {
   // 音频呼入等待
   audioCallInHolding,
@@ -106,7 +104,8 @@ class SingleCallPage extends StatefulWidget {
   State<SingleCallPage> createState() => _SingleCallPageState();
 }
 
-class _SingleCallPageState extends State<SingleCallPage> {
+class _SingleCallPageState extends State<SingleCallPage>
+    with ChatCallKitObserver {
   bool holding = true;
   bool speakerOn = false;
   bool mute = false;
@@ -193,42 +192,21 @@ class _SingleCallPageState extends State<SingleCallPage> {
   }
 
   void addListener() {
-    ChatCallKitManager.addEventListener(
-      "key",
-      ChatCallKitEventHandler(
-        onError: (error) => Navigator.of(context).pop(
-          CallEndInfo(
-            callId: callId,
-            callTime: 0,
-            reason: ChatCallKitCallEndReason.err,
-            remoteUserId: widget.userId,
-          ),
-        ),
-        onCallEnd: (callId, reason) => Navigator.of(context).pop(
-          CallEndInfo(
-            callId: callId,
-            callTime: time,
-            reason: reason,
-            remoteUserId: widget.userId,
-          ),
-        ),
-        onUserJoined: onUserJoined,
-        onUserMuteVideo: onUserMuteVideo,
-        onUserMuteAudio: onUserMuteAudio,
-      ),
-    );
+    ChatCallKitManager.addObserver(this);
   }
 
   void removeListener() {
-    ChatCallKitManager.removeEventListener("key");
+    ChatCallKitManager.removeObserver(this);
   }
 
+  @override
   void onUserMuteAudio(int agoraUid, bool muted) {
     setState(() {
       remoteMute = muted;
     });
   }
 
+  @override
   void onUserMuteVideo(int agoraUid, bool muted) {
     if (widget.type == ChatCallKitCallType.audio_1v1) return;
     if (muted) {
@@ -240,6 +218,7 @@ class _SingleCallPageState extends State<SingleCallPage> {
     setState(() {});
   }
 
+  @override
   void onUserJoined(agoraUid, userId) {
     if (userId == widget.userId) {
       startTimer();
