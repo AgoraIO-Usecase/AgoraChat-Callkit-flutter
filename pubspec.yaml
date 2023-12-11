@@ -11,9 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  agora_chat_sdk: 1.2.0
+  agora_chat_sdk: ^1.2.0
 
-  agora_rtc_engine: 6.2.6
+  agora_rtc_engine: ^6.2.6
 
 
 dev_dependencies:
