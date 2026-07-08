@@ -1,6 +1,6 @@
-# example
+# agora_chat_callkit_example
 
-A new Flutter project.
+Demonstrates how to use the agora_chat_callkit plugin.
 
 ## Getting Started
 

@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:convert' as convert;
+import 'package:agora_chat_callkit/chat_callkit.dart';
+
 import 'package:http/http.dart' as http;
-import 'package:agora_chat_callkit/agora_chat_callkit.dart';
 
 import '../config.dart';
 
@@ -11,7 +12,7 @@ import '../config.dart';
 /// Param [channel] The channel id.
 ///
 /// Param [agoraUid] The agora uid.
-Future<Map<String, int>> requestAppServerToken(
+Future<Map<String, int>> requestRtcToken(
   String channel,
   int agoraUid,
 ) async {
@@ -19,8 +20,8 @@ Future<Map<String, int>> requestAppServerToken(
   String? accessToken;
   String? userId;
   try {
-    accessToken = await ChatClient.getInstance.getAccessToken();
-    userId = await ChatClient.getInstance.getCurrentUserId();
+    accessToken = await ChatCallKitClient.getInstance.getAccessToken();
+    userId = await ChatCallKitClient.getInstance.getCurrentUserId();
   } catch (e) {
     return {};
   }
@@ -30,7 +31,7 @@ Future<Map<String, int>> requestAppServerToken(
   };
 
   String unencodedPath =
-      '${Config.appServerTokenURL}/$channel/agorauid/$agoraUid';
+      '${Config.appServerRTCTokenURL}/$channel/user/$userId';
 
   var uri = Uri.https(
     Config.appServerDomain,
@@ -49,8 +50,11 @@ Future<Map<String, int>> requestAppServerToken(
 
   Map<String, dynamic>? map = convert.jsonDecode(response.body);
   if (map != null) {
-    if (map["code"] == "RES_OK") {
-      ret[map["accessToken"]] = agoraUid;
+    if (map["code"] == "RES_OK" || map["code"] == 200) {
+      int agoraUidValue = map["agoraUid"] is int 
+          ? map["agoraUid"] 
+          : int.parse(map["agoraUid"].toString());
+      ret[map["accessToken"]] = agoraUidValue;
     }
   }
 
@@ -67,8 +71,8 @@ Future<ChatCallKitUserMapper?> requestAppServerUserMapper(
   String? accessToken;
   String? userId;
   try {
-    accessToken = await ChatClient.getInstance.getAccessToken();
-    userId = await ChatClient.getInstance.getCurrentUserId();
+    accessToken = await ChatCallKitClient.getInstance.getAccessToken();
+    userId = await ChatCallKitClient.getInstance.getCurrentUserId();
   } catch (e) {
     return null;
   }
@@ -95,7 +99,7 @@ Future<ChatCallKitUserMapper?> requestAppServerUserMapper(
   ChatCallKitUserMapper? ret;
   Map<String, dynamic>? map = convert.jsonDecode(response.body);
   if (map != null) {
-    if (map["code"] == "RES_OK") {
+    if (map["code"] == "RES_OK" || map["code"] == 200) {
       String channel = map["channelName"];
       Map result = map["result"];
       Map<int, String> mapper = {};
@@ -140,14 +144,14 @@ Future<String?> registerAccount(String userId, String password) async {
 }
 
 /// Obtain a agora token using the userId and password, You are required to provide your own registration service.
-Future<String?> fetchAgoraToken(String userId, String password) async {
+Future<String?> fetchAccountToken(String userId, String password) async {
   Map<String, String> params = {};
   params["userAccount"] = userId;
   params["userPassword"] = password;
 
   var uri = Uri.https(
     Config.appServerDomain,
-    Config.appServerGetAgoraToken,
+    Config.appServerGetToken,
   );
 
   var client = http.Client();

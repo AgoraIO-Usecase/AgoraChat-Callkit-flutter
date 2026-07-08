@@ -1,5 +1,4 @@
-import 'chat_callkit_define.dart';
-import 'chat_callkit_error.dart';
+import 'package:agora_chat_callkit/chat_callkit.dart';
 
 abstract mixin class ChatCallKitObserver {
   /// Callback when the call fails, See [ChatCallKitError].
@@ -18,6 +17,8 @@ abstract mixin class ChatCallKitObserver {
     ChatCallKitCallType callType,
     Map<String, String>? ext,
   ) {}
+
+  void onInviteMessageWillSend(ChatCallKitMessage message) {}
 
   /// Callback when the current user joins the call.
 

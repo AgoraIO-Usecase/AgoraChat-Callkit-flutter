@@ -1,12 +1,4 @@
-import 'package:agora_chat_callkit/models/chat_callkit_user_mapper.dart';
-
-/// Returns a Map where key is agoraToken and value is agoraUid
-typedef RtcTokenHandler = Future<Map<String, int>> Function(
-    String channel, String agoraAppId);
-
-/// Returns a ChatCallKitUserMapper, See [ChatCallKitUserMapper]
-typedef UserMapperHandler = Future<ChatCallKitUserMapper?> Function(
-    String channel, int agoraUid);
+import 'inherited/models/chat_callkit_user_mapper.dart';
 
 /// Call type
 enum ChatCallKitCallType {
@@ -14,6 +6,11 @@ enum ChatCallKitCallType {
   video_1v1,
   multi,
 }
+
+typedef ChatCallKitStateChange = void Function(
+  ChatCallKitCallState newState,
+  ChatCallKitCallState preState,
+);
 
 /// End of call cause
 enum ChatCallKitCallEndReason {
@@ -41,3 +38,22 @@ class ChatCallKitErrorProcessCode {
   static int busy = 101;
   static int fetchTokenFail = 102;
 }
+
+enum ChatCallKitCallState {
+  idle,
+  outgoing,
+  alerting,
+  answering,
+}
+
+/// Returns a Map where key is agoraToken and value is agoraUid
+typedef RtcTokenHandler = Future<Map<String, int>> Function(
+  String channel,
+  String agoraAppId,
+);
+
+/// Returns a ChatCallKitUserMapper, See [ChatCallKitUserMapper]
+typedef UserMapperHandler = Future<ChatCallKitUserMapper?> Function(
+  String channel,
+  int agoraUid,
+);

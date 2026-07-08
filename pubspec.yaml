@@ -1,25 +1,29 @@
 name: agora_chat_callkit
-description: A set of service components that use the agora chat sdk and agora sdk to quickly implement the call process.
-version: 1.0.0
-homepage: https://www.agora.io/en/
+description: “A set of components adapted to the chat and rtc SDK that enables quick building of video or audio calls.”
+version: 1.0.1
+homepage: https://www.agora.io
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
-  flutter: ">=3.3.0"
+  flutter: '>=3.3.0'
 
 dependencies:
   flutter:
     sdk: flutter
+    
+  agora_chat_sdk: ^1.4.0
 
-  agora_chat_sdk: ^1.2.0
+  # agora_rtc_engine: ^6.3.0
+  agora_rtc_engine: 6.5.1
 
-  agora_rtc_engine: ^6.2.6
+  path_provider: ^2.1.2
+  path: ^1.8.3
 
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
+  flutter_lints: ^3.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

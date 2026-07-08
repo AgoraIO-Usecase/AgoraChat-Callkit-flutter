@@ -1,4 +1,4 @@
-import '../chat_callkit_define.dart';
+import 'package:agora_chat_callkit/chat_callkit_define.dart';
 
 class ChatCallKitCall {
   ChatCallKitCall({

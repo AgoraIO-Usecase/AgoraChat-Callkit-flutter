@@ -1,6 +1,5 @@
+import 'package:agora_chat_callkit/inherited/chat_callkit_manager_impl.dart';
 import 'package:flutter/material.dart';
-
-import '../inherited/chat_callkit_manager_impl.dart';
 
 class ChatCallKit extends StatefulWidget {
   const ChatCallKit({

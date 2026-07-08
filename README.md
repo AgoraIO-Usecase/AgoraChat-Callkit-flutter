@@ -1,6 +1,6 @@
 # Get Started with Agora Chat CallKit for Flutter
 
-`agora_chat_callkit` is a video and audio component library built on top of `agora_chat_sdk` and `agora_rtc_engine`. It provides logical modules for making and receiving calls, including one-to-one voice calls, one-to-one video calls, group audio calls, and group video calls. It uses `agora_chat_sdk` to handle call invitations and negotiations. After negotiations are complete, the `ChatCallKitManager.setRTCTokenHandler` callback is triggered, and the Agora RTC token needs to be returned. The Agora RTC token must be provided by the developer.
+`agora_chat_callkit` is a video and audio component library built on top of `agora_chat_sdk` and `agora_rtc_engine`. It provides logical modules for making and receiving calls, including one-to-one voice calls, one-to-one video calls, group audio calls, and group video calls. It uses `agora_chat_callkit` to handle call invitations and negotiations. After negotiations are complete, the `ChatCallKitManager.setRTCTokenHandler` callback is triggered, and the Agora RTC token needs to be returned. The Agora RTC token must be provided by the developer.
 
 ## Understand the tech
 
@@ -31,7 +31,7 @@ The basic process for implementing a group audio or video call is as follows:
 In order to follow the procedure in this page, you must have the following:
 
 - A valid Agora [account](https://docs.agora.io/en/video-calling/reference/manage-agora-account/#create-an-agora-account)
-- An Agora [project](https://docs.agora.io/en/video-calling/reference/manage-agora-account/#create-an-agora-project) with an [App Key](https://docs.agora.io/en/agora-chat/get-started/enable#get-the-information-of-the-chat-project) that has [enabled the Chat service](https://docs.agora.io/en/agora-chat/get-started/enable)
+- An Agora [project](https://docs.agora.io/en/video-calling/reference/manage-agora-account/#create-an-agora-project) with an [App Key](https://doc.easemob.com/product/enable_and_configure_IM.html).
 
 If your target platform is iOS, your development environment must meet the following requirements:
 - Flutter 3.3.0 or later
@@ -57,8 +57,8 @@ If your target platform is Android, your development environment must meet the f
 Add the following dependencies in `pubspec.yaml`:
 
 ```sh
-  agora_chat_sdk: 1.2.0
-  agora_rtc_engine: 6.2.6
+  agora_chat_sdk: ^4.2.0
+  agora_rtc_engine: ^6.3.0
 ```
 
 ### Add project permissions
@@ -109,7 +109,7 @@ In the example/android/app/proguard-rules.pro file, add the following lines to p
 You need to make sure that the Agora Chat SDK is initialized before calling ChatCallKit and ChatCallKit widget at the top of your widget tree. You can add it in the `MaterialApp` builder.
 
 ```
-import 'package:agora_chat_callkit/agora_chat_callkit.dart';
+import 'package:agora_chat_callkit/chat_callkit.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

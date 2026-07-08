@@ -1,8 +1,10 @@
 import 'dart:math';
 
-import 'package:example/tools/request_tool.dart';
+import 'package:agora_chat_callkit/chat_callkit.dart';
+
+import 'package:agora_chat_callkit_example/tools/request_tool.dart';
 import 'package:flutter/material.dart';
-import 'package:agora_chat_callkit/agora_chat_callkit.dart';
+
 import 'package:permission_handler/permission_handler.dart';
 
 import 'call_pages/multi_call_page.dart';
@@ -13,11 +15,11 @@ import 'contact_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   assert(Config.appkey.isNotEmpty, 'must set appkey.');
-  final options = ChatOptions(
-    appKey: Config.appkey,
+  final options = ChatOptions.withAppKey(
+    Config.appkey,
     autoLogin: false,
   );
-  await ChatClient.getInstance.init(options);
+  await ChatCallKitClient.getInstance.init(options);
   runApp(const MyApp());
 }
 
@@ -31,7 +33,6 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return ChatCallKit(
           agoraAppId: Config.agoraAppId,
-          timeoutDuration: const Duration(seconds: 30),
           child: child!,
         );
       },
@@ -54,7 +55,7 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
   ScrollController scrollController = ScrollController();
   String _chatId = "";
   String _userId = '';
-  String _password = '';
+  String _token = '';
   final List<String> _logText = [];
 
   @override
@@ -62,7 +63,7 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
     super.initState();
     // set agoraToken request handler.
     ChatCallKitManager.setRTCTokenHandler((channel, agoraAppId) {
-      return requestAppServerToken(channel, Random().nextInt(999999));
+      return requestRtcToken(channel, Random().nextInt(999999));
     });
 
     // set agoraUid and userId mapper handler.
@@ -103,7 +104,7 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
                     decoration: const InputDecoration(
                       hintText: "Password",
                     ),
-                    onChanged: (pwd) => _password = pwd,
+                    onChanged: (pwd) => _token = pwd,
                   ),
                 ),
               ],
@@ -116,9 +117,9 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
                   child: TextButton(
                     onPressed: _signIn,
                     style: ButtonStyle(
-                      foregroundColor: MaterialStateProperty.all(Colors.white),
+                      foregroundColor: WidgetStateProperty.all(Colors.white),
                       backgroundColor:
-                          MaterialStateProperty.all(Colors.lightBlue),
+                          WidgetStateProperty.all(Colors.lightBlue),
                     ),
                     child: const Text("SIGN IN"),
                   ),
@@ -128,9 +129,9 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
                   child: TextButton(
                     onPressed: _signOut,
                     style: ButtonStyle(
-                      foregroundColor: MaterialStateProperty.all(Colors.white),
+                      foregroundColor: WidgetStateProperty.all(Colors.white),
                       backgroundColor:
-                          MaterialStateProperty.all(Colors.lightBlue),
+                          WidgetStateProperty.all(Colors.lightBlue),
                     ),
                     child: const Text("SIGN OUT"),
                   ),
@@ -140,9 +141,9 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
                   child: TextButton(
                     onPressed: _signUp,
                     style: ButtonStyle(
-                      foregroundColor: MaterialStateProperty.all(Colors.white),
+                      foregroundColor: WidgetStateProperty.all(Colors.white),
                       backgroundColor:
-                          MaterialStateProperty.all(Colors.lightBlue),
+                          WidgetStateProperty.all(Colors.lightBlue),
                     ),
                     child: const Text("SIGN UP"),
                   ),
@@ -164,9 +165,8 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
                 TextButton(
                   onPressed: audioCall,
                   style: ButtonStyle(
-                    foregroundColor: MaterialStateProperty.all(Colors.white),
-                    backgroundColor:
-                        MaterialStateProperty.all(Colors.lightBlue),
+                    foregroundColor: WidgetStateProperty.all(Colors.white),
+                    backgroundColor: WidgetStateProperty.all(Colors.lightBlue),
                   ),
                   child: const Text("1v1Audio"),
                 ),
@@ -174,9 +174,8 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
                 TextButton(
                   onPressed: videoCall,
                   style: ButtonStyle(
-                    foregroundColor: MaterialStateProperty.all(Colors.white),
-                    backgroundColor:
-                        MaterialStateProperty.all(Colors.lightBlue),
+                    foregroundColor: WidgetStateProperty.all(Colors.white),
+                    backgroundColor: WidgetStateProperty.all(Colors.lightBlue),
                   ),
                   child: const Text("1v1Video"),
                 ),
@@ -186,8 +185,8 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
             TextButton(
               onPressed: multiCall,
               style: ButtonStyle(
-                foregroundColor: MaterialStateProperty.all(Colors.white),
-                backgroundColor: MaterialStateProperty.all(Colors.lightBlue),
+                foregroundColor: WidgetStateProperty.all(Colors.white),
+                backgroundColor: WidgetStateProperty.all(Colors.lightBlue),
               ),
               child: const Text("Multi Call"),
             ),
@@ -208,33 +207,33 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
 
   void _signIn() async {
     _addLogToConsole('sign in...');
-    String? agoraToken = await fetchAgoraToken(_userId, _password);
-    if (agoraToken == null) {
-      _addLogToConsole('sign in fail.');
-    } else {
-      try {
-        await ChatClient.getInstance.loginWithAgoraToken(_userId, agoraToken);
+    // String? agoraToken = await fetchAccountToken(_userId, _token);
+    // if (agoraToken == null) {
+    //   _addLogToConsole('sign in fail.');
+    // } else {
+    try {
+      await ChatCallKitClient.getInstance.loginWithPassword(_userId, _token);
 
-        _addLogToConsole('sign in success');
-      } on ChatError catch (e) {
-        _addLogToConsole('sign in fail: ${e.description}');
-      }
+      _addLogToConsole('sign in success');
+    } on ChatCallKitChatError catch (e) {
+      _addLogToConsole('sign in fail: ${e.description}');
     }
+    // }
   }
 
   void _signOut() async {
     _addLogToConsole('sign out...');
     try {
-      await ChatClient.getInstance.logout();
+      await ChatCallKitClient.getInstance.logout();
       _addLogToConsole('sign out success');
-    } on ChatError catch (e) {
+    } on ChatCallKitChatError catch (e) {
       _addLogToConsole('sign out fail: ${e.description}');
     }
   }
 
   void _signUp() async {
     _addLogToConsole('sign up...');
-    String? errorStr = await registerAccount(_userId, _password);
+    String? errorStr = await registerAccount(_userId, _token);
     if (errorStr != null) {
       _addLogToConsole('sign up fail: $errorStr');
     } else {
@@ -288,15 +287,17 @@ class _MyHomePageState extends State<MyHomePage> with ChatCallKitObserver {
     }
 
     [Permission.microphone, Permission.camera].request().then((value) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (context) {
-          return page;
-        }),
-      ).then((value) {
-        if (value != null) {
-          debugPrint('call end: $value');
-        }
-      });
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) {
+            return page;
+          }),
+        ).then((value) {
+          if (value != null) {
+            debugPrint('call end: $value');
+          }
+        });
+      }
     });
   }
 

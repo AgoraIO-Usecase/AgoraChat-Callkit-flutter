@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:agora_chat_callkit/agora_chat_callkit.dart';
-import 'package:example/call_pages/call_button.dart';
-import 'package:example/tools/format_time_tool.dart';
+import 'package:agora_chat_callkit/chat_callkit.dart';
+import 'package:agora_chat_callkit_example/call_pages/call_button.dart';
+import 'package:agora_chat_callkit_example/tools/format_time_tool.dart';
 
 import 'package:flutter/material.dart';
 
@@ -181,14 +181,20 @@ class _SingleCallPageState extends State<SingleCallPage>
   }
 
   void call() async {
-    try {
-      callId = await ChatCallKitManager.startSingleCall(
-        widget.userId,
-        type: widget.type,
-      );
-    } on ChatCallKitError {
-      Navigator.of(context).pop();
-    }
+    Future(() async {
+      try {
+        callId = await ChatCallKitManager.startSingleCall(
+          widget.userId,
+          type: widget.type,
+        );
+      } on ChatCallKitChatError {
+        rethrow;
+      }
+    }).catchError((e) {
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    });
   }
 
   void addListener() {
@@ -223,6 +229,11 @@ class _SingleCallPageState extends State<SingleCallPage>
     if (userId == widget.userId) {
       startTimer();
     }
+  }
+
+  @override
+  void onCallEnd(callId, reason) {
+    Navigator.of(context).pop();
   }
 
   void startTimer() {

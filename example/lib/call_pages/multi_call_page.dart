@@ -1,8 +1,9 @@
-import 'package:agora_chat_callkit/agora_chat_callkit.dart';
-import 'package:example/call_pages/call_button.dart';
-import 'package:example/call_pages/multi_call_item_view.dart';
-import 'package:example/call_pages/multi_call_view.dart';
-import 'package:example/contact_page.dart';
+import 'package:agora_chat_callkit/chat_callkit.dart';
+import 'package:agora_chat_callkit_example/call_pages/call_button.dart';
+
+import 'package:agora_chat_callkit_example/call_pages/multi_call_item_view.dart';
+import 'package:agora_chat_callkit_example/call_pages/multi_call_view.dart';
+import 'package:agora_chat_callkit_example/contact_page.dart';
 import 'package:flutter/material.dart';
 
 class MultiCallPage extends StatefulWidget {
@@ -91,7 +92,7 @@ class _MultiCallPageState extends State<MultiCallPage>
       ));
     });
 
-    String? current = ChatClient.getInstance.currentUserId;
+    String? current = ChatCallKitClient.getInstance.currentUserId;
     list.insert(
         0,
         MultiCallItemView(
@@ -324,7 +325,7 @@ class _MultiCallPageState extends State<MultiCallPage>
         } else {
           await ChatCallKitManager.cameraOff();
         }
-        String? currentUserId = ChatClient.getInstance.currentUserId;
+        String? currentUserId = ChatCallKitClient.getInstance.currentUserId;
         int index = list.indexWhere((element) =>
             currentUserId != null && element.userId == currentUserId);
         if (index != -1) {

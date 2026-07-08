@@ -1,4 +1,4 @@
-import 'package:agora_chat_callkit/agora_chat_callkit.dart';
+import 'package:agora_chat_callkit/chat_callkit.dart';
 import 'package:flutter/material.dart';
 
 class ContactPage extends StatefulWidget {
@@ -98,8 +98,8 @@ class _ContactPageState extends State<ContactPage> {
 
   Future<void> refresh() async {
     try {
-      List<String> list = await ChatClient.getInstance.contactManager
-          .getAllContactsFromServer();
+      List<String> list = await ChatCallKitClient.getInstance.contactManager
+          .fetchAllContactIds();
       users.clear();
       selectedUsers.clear();
       users.addAll(list);

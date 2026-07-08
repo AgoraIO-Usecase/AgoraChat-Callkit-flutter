@@ -1,9 +1,7 @@
+import 'package:agora_chat_callkit/chat_callkit_define.dart';
+
 import 'chat_callkit_call.dart';
 import 'tools/chat_callkit_tools.dart';
-import 'chat_callkit_enum.dart';
-
-typedef ChatCallKitStateChange = void Function(
-    ChatCallKitCallState newState, ChatCallKitCallState preState);
 
 class ChatCallKitCallModel {
   ChatCallKitCall? curCall;
