@@ -7,47 +7,43 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "1.0.1"
+    version: "1.0.2"
   agora_chat_sdk:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: agora_chat_sdk
-      sha256: "0ba3ef7063e0af94b3eb3eb7d86cad839f4b0b86b030458b32b9f2cfeb94ebb1"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
+      path: "../../im_flutter_sdk/.worktree/agora-2.0.0/agora_chat_sdk"
+      relative: true
+    source: path
+    version: "2.0.0"
   agora_chat_sdk_android:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: agora_chat_sdk_android
-      sha256: f6ffc5eeff01d128cee5d90c8ab2fd649a7d46b44e160d97e11a35cb31490124
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
+      path: "../../im_flutter_sdk/.worktree/agora-2.0.0/agora_chat_sdk_android"
+      relative: true
+    source: path
+    version: "2.0.0"
   agora_chat_sdk_interface:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: agora_chat_sdk_interface
-      sha256: "9c10e1a14a0dd427d1077b7ea8af6c4e82ebe7093db8808525c14389516f8b5a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
+      path: "../../im_flutter_sdk/.worktree/agora-2.0.0/agora_chat_sdk_interface"
+      relative: true
+    source: path
+    version: "2.0.0"
   agora_chat_sdk_ios:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: agora_chat_sdk_ios
-      sha256: bb85c5961be4dd14dca17405e3cb7bdde3d35c7bf8e0ed31baf4eaba7f866d9c
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
+      path: "../../im_flutter_sdk/.worktree/agora-2.0.0/agora_chat_sdk_ios"
+      relative: true
+    source: path
+    version: "2.0.0"
   agora_rtc_engine:
     dependency: transitive
     description:
       name: agora_rtc_engine
-      sha256: "458c4b535a619d573915a36aa634feccd076ac72782263004e9666cafc449021"
+      sha256: "299e8e0f015b1e7d16c9843ab74f7dbffa198b732c118524a6cd3b4c027eaaef"
       url: "https://pub.dev"
     source: hosted
-    version: "6.5.1"
+    version: "6.5.5"
   async:
     dependency: transitive
     description:
@@ -178,18 +174,18 @@ packages:
     dependency: transitive
     description:
       name: iris_method_channel
-      sha256: bfb5cfc6c6eae42da8cd1b35977a72d8b8881848a5dfc3d672e4760a907d11a0
+      sha256: "9ba4f428bc944ef2a2eb04495f3e184d598984c1724991748a293172c6d1e43b"
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.4"
+    version: "2.2.7"
   js:
     dependency: transitive
     description:
       name: js
-      sha256: "53385261521cc4a0c4658fd0ad07a7d14591cf8fc33abbceae306ddb974888dc"
+      sha256: f2c445dce49627136094980615a031419f7f3eb393237e4ecd97ac15dea343f3
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.2"
+    version: "0.6.7"
   json_annotation:
     dependency: transitive
     description:
@@ -234,10 +230,10 @@ packages:
     dependency: transitive
     description:
       name: matcher
-      sha256: dc0b7dc7651697ea4ff3e69ef44b0407ea32c487a39fff6a4004fa585e901861
+      sha256: "31bd099b47c10cd1aeb55146a2d46ce0277630ecef3f7dae54ad7873f36696cd"
       url: "https://pub.dev"
     source: hosted
-    version: "0.12.19"
+    version: "0.12.20"
   material_color_utilities:
     dependency: transitive
     description:
@@ -250,10 +246,10 @@ packages:
     dependency: transitive
     description:
       name: meta
-      sha256: "23f08335362185a5ea2ad3a4e597f1375e78bce8a040df5c600c8d3552ef2394"
+      sha256: "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9"
       url: "https://pub.dev"
     source: hosted
-    version: "1.17.0"
+    version: "1.19.0"
   path:
     dependency: transitive
     description:
@@ -439,10 +435,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "8161c84903fd860b26bfdefb7963b3f0b68fee7adea0f59ef805ecca346f0c7a"
+      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.10"
+    version: "0.7.12"
   typed_data:
     dependency: transitive
     description:
@@ -455,10 +451,10 @@ packages:
     dependency: transitive
     description:
       name: vector_math
-      sha256: d530bd74fea330e6e364cda7a85019c434070188383e1cd8d9777ee586914c5b
+      sha256: fa49e1674cb84acb900141714e6c6e1f9ae099827c24d141430ff6819db4e1bc
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "2.4.4"
   vm_service:
     dependency: transitive
     description:
@@ -492,5 +488,5 @@ packages:
     source: hosted
     version: "1.1.0"
 sdks:
-  dart: ">=3.9.0 <4.0.0"
+  dart: ">=3.11.0-0 <4.0.0"
   flutter: ">=3.35.0"

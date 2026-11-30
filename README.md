@@ -1,10 +1,10 @@
 # Get Started with Agora Chat CallKit for Flutter
 
-`agora_chat_callkit` is a video and audio component library built on top of `agora_chat_sdk` and `agora_rtc_engine`. It provides logical modules for making and receiving calls, including one-to-one voice calls, one-to-one video calls, group audio calls, and group video calls. It uses `agora_chat_callkit` to handle call invitations and negotiations. After negotiations are complete, the `ChatCallKitManager.setRTCTokenHandler` callback is triggered, and the Agora RTC token needs to be returned. The Agora RTC token must be provided by the developer.
+CallKit is a video and audio component library built on top of the Chat SDK and `agora_rtc_engine`. It provides logical modules for making and receiving calls, including one-to-one voice calls, one-to-one video calls, group audio calls, and group video calls. It uses CallKit to handle call invitations and negotiations. After negotiations are complete, the `ChatCallKitManager.setRTCTokenHandler` callback is triggered, and the Agora RTC token needs to be returned. The Agora RTC token must be provided by the developer.
 
 ## Understand the tech
 
-For a call, the call invitation is implemented via Agora Chat, while the call is made through Agora RTC. As the accounts of Agora RTC and Agora Chat are not globally recognizable at present, the accounts need to be mapped via the `ChatCallKitManager.setUserMapperHandler` callback in `agora_chat_callkit`. When a user joins the call, the Agora RTC user ID (UID) will be returned via the callback. After you get the corresponding Agora Chat user ID, you need to return it to `agora_chat_callkit`. If there is no mapping between the two user IDs, the call will not proceed properly. See `ChatCallKitUserMapper`.
+For a call, the call invitation is implemented via Agora Chat, while the call is made through Agora RTC. As the accounts of Agora RTC and Agora Chat are not globally recognizable at present, the accounts need to be mapped via the `ChatCallKitManager.setUserMapperHandler` callback in CallKit. When a user joins the call, the Agora RTC user ID (UID) will be returned via the callback. After you get the corresponding Agora Chat user ID, you need to return it to CallKit. If there is no mapping between the two user IDs, the call will not proceed properly. See `ChatCallKitUserMapper`.
 
 This section describes how to implement a one-to-one call or group call.
 
@@ -39,14 +39,16 @@ If your target platform is iOS, your development environment must meet the follo
 - macOS
 - Xcode 12.4 or later with Xcode Command Line Tools
 - CocoaPods
-- An iOS simulator or a real iOS device running iOS 10.0 or later
+- An iOS simulator or a real iOS device running iOS 13.0 or later, as required by the IM SDK
+
+The iOS plugin also supports Swift Package Manager (SPM) in addition to CocoaPods. When your app builds iOS with SPM enabled, the IM SDK (`ShengwangInfra_iOS`) and the RTC SDK (`AgoraInfra_iOS`) both declare a binary target named `aosl`, and SwiftPM rejects the duplicate. Until the upstream packages disambiguate it, configure a user-level SwiftPM mirror that maps both Infra package URLs to a single clone of `ShengwangInfra_iOS` whose `Package.swift` additionally exposes an `AgoraInfra_iOS` product pointing at the same `aosl` target; write the mirrors to `~/.swiftpm/configuration/mirrors.json` (workspace-level mirror files are not honored by `xcodebuild`).
 
 If your target platform is Android, your development environment must meet the following requirements:
 - Flutter 3.3.0 or later
 - Dart >=3.0.0 <4.0.0
 - macOS or Windows
 - Android Studio 4.0 or later with JDK 1.8 or later
-- An Android simulator or a real Android device running Android SDK API level 21 or later
+- An Android simulator or a real Android device running Android SDK API level 24 or later
 
 <div class="alert note">You can run <code>flutter doctor</code> to see if there are any platform dependencies you need to complete the setup.</div>
 
@@ -54,12 +56,17 @@ If your target platform is Android, your development environment must meet the f
 
 ### Add the dependencies
 
-Add the following dependencies in `pubspec.yaml`:
+Add the following dependencies:
 
 ```sh
-  agora_chat_sdk: ^4.2.0
-  agora_rtc_engine: ^6.3.0
+flutter pub add agora_chat_callkit agora_chat_sdk agora_rtc_engine
 ```
+
+Pin `agora_rtc_engine` to `>=6.5.3 <6.6.0` in `pubspec.yaml` (earlier 6.5.x releases lack iOS SPM support; 6.6.x has incompatible callback signatures).
+
+### Upgrading from 0.0.4 or earlier
+
+The call-control APIs are preserved. When upgrading from 0.0.4 or earlier, replace password login with `ChatCallKitClient.getInstance.loginWithToken(userId, token)`, remove the `autoLogin` option, and explicitly log in on each application start. Applications that display contacts must enable contact data synchronization and use `getAllContacts()` to read the local data. See the [example](example/lib/main.dart) and [CHANGELOG](CHANGELOG.md) for details.
 
 ### Add project permissions
 
@@ -135,7 +142,7 @@ class MyApp extends StatelessWidget {
 
 ### Add the Agora token callback
 
-Agora RTC needs a token and a channel ID to join a channel. Therefore, the two parameters are required when `agora_chat_callkit` is used. `agora_chat_callkit` gets the two parameters from the `ChatCallKitManager.setRTCTokenHandler` callback.
+Agora RTC needs a token and a channel ID to join a channel. Therefore, the two parameters are required when CallKit is used. CallKit gets the two parameters from the `ChatCallKitManager.setRTCTokenHandler` callback.
 
 ```
 // channel: The channel to join.
@@ -430,7 +437,7 @@ Once push notifications are enabled, when a call invitation arrives, a notificat
 
 This section provides other reference information that you can refer to when implementing real-time audio and video communications functionalities.
 
-In `agora_chat_callkit`, `ChatCallKitManager` provides the following APIs:
+In CallKit, `ChatCallKitManager` provides the following APIs:
 
 |  Method          | Description              |
 | :-------------------------- | :------------------ |
@@ -464,10 +471,7 @@ class Config {
 
   static String appServerDomain = "";
 
-  static String appServerRegister = '';
-  static String appServerGetAgoraToken = '';
-
-  static String appServerTokenURL = "";
+  static String appServerRTCTokenURL = "";
   static String appServerUserMapperURL = "";
 }
 ```
